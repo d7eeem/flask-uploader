@@ -1,0 +1,26 @@
+services:
+  upload-server:
+    build: .
+    ports:
+      - 8080:8080
+    volumes:
+      # Persist uploads outside container
+      - ./uplaoder:/app/uploads
+    environment:
+      - FLASK_ENV=production
+      - MAX_FILE_SIZE=1048576000
+      - AUTH_USERNAME=${AUTH_USERNAME}
+      - AUTH_PASSWORD=${AUTH_PASSWORD}
+      - API_TOKEN=${API_TOKEN}
+    restart: unless-stopped
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - import urllib.request; urllib.request.urlopen('http://localhost:8080/')
+      interval: 30s
+      timeout: 3s
+      retries: 3
+      start_period: 5s
+networks: {}
